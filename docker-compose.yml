@@ -1,22 +1,33 @@
+version: '3.8'
 services:
-
-  postgres:
+  db:
     image: postgres:latest
-    restart: always
     environment:
+      POSTGRES_DB: apex_tracker
       POSTGRES_USER: apex_user
       POSTGRES_PASSWORD: apex_password
-      POSTGRES_DB: apex_tracker
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    networks:
-      - apex-network
+
+  backend:
+    build: ./backend
+    container_name: apex_backend
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/apex_tracker
+      SPRING_DATASOURCE_USERNAME: apex_user
+      SPRING_DATASOURCE_PASSWORD: apex_password
+    ports:
+      - "8080:8080"
+    restart: always
+
+  cache:
+    image: redis:latest
+    ports:
+      - "6379:6379"
 
 volumes:
   postgres_data:
-
-networks:
-  apex-network:
-    driver: bridge
