@@ -23,6 +23,14 @@ interface PlayerRepository : JpaRepository<Player, Int> {
         endOfDay: LocalDateTime
     ): List<Player>?
 
+    fun findAllByNameOrderByLastUpdateTimeDesc(
+        playerName: String
+    ): List<Player>
+
+    fun findTop15ByNameOrderByLastUpdateTimeDesc(
+        playerName: String
+    ): List<Player>
+
     @Query("SELECT DISTINCT p.name FROM Player p")
     fun findAllDistinctNames(): List<String>
 }
