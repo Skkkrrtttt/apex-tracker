@@ -5,9 +5,6 @@ import com.apextracker.backend.repository.PlayerRepository
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertNotNull
 import org.mockito.Mockito.*
-import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import java.sql.Timestamp
 import java.util.*
 import kotlin.test.assertEquals
@@ -32,7 +29,7 @@ class PlayerServiceTest
 
         `when`(playerRepository.save(player)).thenReturn(player)
 
-        val result = playerService.addPlayer(player)
+        val result = playerService.addPlayerStat(player)
         assertEquals("TestUser", result.name)
         verify(playerRepository).save(player)
 

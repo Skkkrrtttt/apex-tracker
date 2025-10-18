@@ -5,17 +5,18 @@ import com.apextracker.backend.service.PlayerService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 
+@CrossOrigin
 @RestController
 @RequestMapping("/api/player")
 class PlayerController(
     private val playerService: PlayerService
 ) {
-    @PostMapping("/update/{playerName}")
-    fun checkPlayerUpdate(
-        @PathVariable playerName: String
-    ) {
-        playerService.playerUpdateStats(playerName)
-    }
+//    @PostMapping("/update/{playerName}")
+//    fun checkPlayerUpdate(
+//        @PathVariable playerName: String
+//    ) {
+//        playerService.playerUpdateStats(playerName)
+//    }
 
     @GetMapping("/stats/{playerName}")
     fun getLastPlayerStats(
@@ -36,8 +37,17 @@ class PlayerController(
     @GetMapping("/statsMatchHistory/{playerName}")
     fun getAllDailyMatches(
         @PathVariable playerName:String
-    ): ResponseEntity<List<Player>>
+    ): ResponseEntity<List<Map<String, Any>>>
     {
-        return ResponseEntity.ok(playerService.getDailyMatchHistorPlayer(playerName))
+        return ResponseEntity.ok(playerService.getLast15MatchHistoryPlayer(playerName))
     }
+
+    @GetMapping("/statsAllMatchHistory/{playerName}")
+    fun getAllMatches(
+        @PathVariable playerName:String
+    ): ResponseEntity<List<Map<String, Any>>>
+    {
+        return ResponseEntity.ok(playerService.getAllMatchHistoryPlayer(playerName))
+    }
+
 }

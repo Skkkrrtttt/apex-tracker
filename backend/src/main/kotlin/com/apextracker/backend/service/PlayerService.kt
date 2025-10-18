@@ -23,7 +23,7 @@ class PlayerService(private val playerRepository: PlayerRepository,
     private val apiUrl = "https://api.mozambiquehe.re/bridge?auth=${apiKey}&platform=PC"
 
 
-    fun addPlayer(player: Player): Player {
+    fun addPlayerStat(player: Player): Player {
         return playerRepository.save(player)
     }
 
@@ -62,7 +62,7 @@ class PlayerService(private val playerRepository: PlayerRepository,
         val newPlayerStat = getPlayerStatFromAPi(playerName)
 
         if (existingPlayerStat?.rankedPoints != newPlayerStat?.rankedPoints){
-            addPlayer(newPlayerStat!!)
+            addPlayerStat(newPlayerStat!!)
         }
     }
 
@@ -78,15 +78,49 @@ class PlayerService(private val playerRepository: PlayerRepository,
         return playerRepository.findFirstByNameAndLastUpdateTimeBetweenOrderByLastUpdateTimeAsc(playerName, startOfDay, endOfDay )
     }
 
-    fun getDailyMatchHistorPlayer(playerName: String): List<Player>? {
+//    fun getDailyMatchHistorPlayer(playerName: String): List<Player>? {
+//        playerUpdateStats(playerName)
+//        val today = LocalDate.now()
+//        val startOfDay = today.atStartOfDay()
+//        val endOfDay = today.atTime(LocalTime.MAX)
+//        return playerRepository.findAllByNameAndLastUpdateTimeBetweenOrderByLastUpdateTimeAsc(playerName, startOfDay, endOfDay)
+//    }
+
+    fun getAllMatchHistoryPlayer(playerName: String): List<Map<String, Any>> {
         playerUpdateStats(playerName)
-        val today = LocalDate.now()
-        val startOfDay = today.atStartOfDay()
-        val endOfDay = today.atTime(LocalTime.MAX)
-        return playerRepository.findAllByNameAndLastUpdateTimeBetweenOrderByLastUpdateTimeAsc(playerName, startOfDay, endOfDay)
+        val players = playerRepository.findAllByNameOrderByLastUpdateTimeDesc(playerName)
+        val playersCalculated = getRpChange(players)
+
+        return playersCalculated
+
     }
 
-    @Scheduled(fixedRate = 30000)
+    fun getRpChange(players: List<Player>): List<Map<String, Any>> {
+        val playersCalculated = players.mapIndexed { index, player ->
+            val previousRp = if (index == players.size - 1) player.rankedPoints else players[index + 1].rankedPoints
+            val rpChange = player.rankedPoints - previousRp
+            mapOf(
+                "id" to player.id as Any,
+                "name" to player.name as Any,
+                "rankedPoints" to player.rankedPoints as Any,
+                "kills" to player.kills as Any,
+                "lastUpdateTime" to player.lastUpdateTime as Any,
+                "rpChange" to rpChange as Any
+            )
+        }
+        return playersCalculated
+    }
+
+    fun getLast15MatchHistoryPlayer(playerName: String): List<Map<String, Any>> {
+        playerUpdateStats(playerName)
+        val players = playerRepository.findTop15ByNameOrderByLastUpdateTimeDesc(playerName)
+        val playersCalculated = getRpChange(players)
+
+        return playersCalculated
+    }
+
+
+    @Scheduled(fixedRate = 15000)
     fun refreshAllPlayers() {
         val playerNames = playerRepository.findAllDistinctNames()
 

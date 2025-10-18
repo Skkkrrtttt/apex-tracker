@@ -4,8 +4,8 @@ services:
     image: postgres:latest
     environment:
       POSTGRES_DB: apex_tracker
-      POSTGRES_USER: apex_user
-      POSTGRES_PASSWORD: apex_password
+      POSTGRES_USER: ${SPRING_DATASOURCE_USERNAME}
+      POSTGRES_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
@@ -17,11 +17,36 @@ services:
     depends_on:
       - db
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/apex_tracker
-      SPRING_DATASOURCE_USERNAME: apex_user
-      SPRING_DATASOURCE_PASSWORD: apex_password
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
     ports:
       - "8080:8080"
+    restart: always
+    env_file:
+      - .env
+  
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env.docker
+
+  nginx:
+    image: nginx:latest
+    container_name: apex_nginx
+    ports:
+      - "80:80"
+      # Für HTTPS:
+      # - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
     restart: always
 
   cache:
