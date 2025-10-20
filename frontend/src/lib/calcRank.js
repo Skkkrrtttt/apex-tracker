@@ -18,7 +18,7 @@ export function calculateRank(rankedPoints) {
   if (rankedPoints < 11000) return platinum2;
   if (rankedPoints < 12000) return platinum1;
   if (rankedPoints < 13000) return diamond4;
-  if (rankedPoints < 14000) return diamond3;  
+  if (rankedPoints < 14000) return diamond3;
   if (rankedPoints < 15000) return diamond2;
   if (rankedPoints < 16000) return diamond1;
   return master;
