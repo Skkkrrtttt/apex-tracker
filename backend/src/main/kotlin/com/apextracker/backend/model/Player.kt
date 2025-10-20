@@ -1,7 +1,6 @@
 package com.apextracker.backend.model
 
 import jakarta.persistence.*
-import java.sql.Timestamp
 import java.time.LocalDateTime
 
 @Entity

@@ -1,8 +1,5 @@
 package com.apextracker.backend.model
-
-import java.sql.Timestamp
 import java.time.LocalDateTime
-import kotlin.time.measureTime
 
 data class PlayerApiResponse(
     val global: Global

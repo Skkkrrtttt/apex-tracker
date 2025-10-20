@@ -4,7 +4,6 @@ import com.apextracker.backend.model.Player
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import java.sql.Timestamp
 import java.time.LocalDateTime
 
 @Repository
@@ -17,11 +16,11 @@ interface PlayerRepository : JpaRepository<Player, Int> {
         endOfDay: LocalDateTime
     ): Player?
 
-    fun findAllByNameAndLastUpdateTimeBetweenOrderByLastUpdateTimeAsc(
-        playerName: String,
-        startOfDay: LocalDateTime,
-        endOfDay: LocalDateTime
-    ): List<Player>?
+//    fun findAllByNameAndLastUpdateTimeBetweenOrderByLastUpdateTimeAsc(
+//        playerName: String,
+//        startOfDay: LocalDateTime,
+//        endOfDay: LocalDateTime
+//    ): List<Player>?
 
     fun findAllByNameOrderByLastUpdateTimeDesc(
         playerName: String
